@@ -1,0 +1,20 @@
+﻿@model CodeRoom.Core.Entities.ProjectInvite
+
+@{
+    ViewData["Title"] = "Layihəyə Dəvət";
+}
+
+<div class="container mt-5 text-center">
+    <h3>Sizi bir layihəyə dəvət ediblər</h3>
+
+    <p class="mt-3">
+        <strong>@Model.Project.Name</strong> layihəsinə
+        <strong>@Model.ProjectRole</strong> rolu ilə dəvət olunmusunuz.
+    </p>
+
+    <form asp-action="Accept" asp-route-token="@Model.Token" method="post">
+        <button type="submit" class="btn btn-success mt-3">
+            Layihəyə Qoşul
+        </button>
+    </form>
+</div>

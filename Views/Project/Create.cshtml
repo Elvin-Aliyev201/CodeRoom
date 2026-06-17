@@ -1,0 +1,45 @@
+﻿@model CodeRoom.ViewModels.Project.CreateProjectVM
+@{
+    ViewData["Title"] = "Yeni Layihə Yarat";
+}
+
+<link rel="stylesheet" href="~/assets/css/project-create.css" asp-append-version="true" />
+
+<div class="container mt-5 mb-5">
+
+    <div class="create-project-card">
+        <h2 class="create-header">
+            <i class="bi bi-folder-plus"></i> Yeni Layihə
+        </h2>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-4">
+                <label asp-for="Name" class="form-label">Layihənin Adı <span class="text-danger">*</span></label>
+                <input asp-for="Name" class="form-control custom-input px-3 py-2" placeholder="Məsələn: E-Commerce API, React Frontend..." autocomplete="off" />
+                <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label">Layihənin Təsviri (İstəyə bağlı)</label>
+                <textarea asp-for="Description" class="form-control custom-input px-3 py-2" rows="4" placeholder="Bu layihə nə barədədir? Komanda yoldaşlarınız üçün qısa məlumat yazın..."></textarea>
+                <span asp-validation-for="Description" class="text-danger small mt-1 d-block"></span>
+            </div>
+
+            <div class="d-flex gap-3 mt-5">
+                <a asp-action="Index" class="btn btn-outline-secondary rounded-pill fw-semibold w-50 py-2">
+                    <i class="bi bi-arrow-left me-1"></i> Ləğv Et
+                </a>
+                <button type="submit" class="btn btn-create rounded-pill fw-semibold w-50 py-2">
+                    <i class="bi bi-check-lg me-1"></i> Yarat
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

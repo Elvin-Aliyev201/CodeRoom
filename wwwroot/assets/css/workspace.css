@@ -1,0 +1,630 @@
+﻿/* ========================================= */
+/* CODE ROOM WORKSPACE (IDE) DİZAYNI         */
+/* ========================================= */
+
+:root {
+    --bg-main: #0d1117;
+    --bg-sidebar: #161b22;
+    --bg-panel: #21262d;
+    --bg-hover: #30363d;
+    --border-color: #30363d;
+    --text-main: #c9d1d9;
+    --text-muted: #8b949e;
+    --accent-blue: #58a6ff;
+    --accent-green: #3fb950;
+    --gradient-soft: linear-gradient(135deg, #58a6ff 0%, #8957e5 100%);
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100vh; /* Tam ekran hündürlüyü */
+    width: 100vw;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: hidden !important; /* Ümumi səhifə sürüşməsini qadağan edirik */
+}
+
+/* --- SCROLLBAR DİZAYNI --- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-panel);
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--bg-hover);
+    }
+
+/* --- ƏSAS MÜHİT (WRAPPER) --- */
+.ide-wrapper {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+}
+
+/* --- SOL SİDEBAR (Fayllar və Otaqlar) --- */
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 15px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.explorer-header {
+    padding: 10px 15px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.file-item {
+    padding: 8px 15px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+    .file-item:hover {
+        background-color: rgba(255,255,255,0.03);
+    }
+
+    .file-item.active {
+        background-color: rgba(88, 166, 255, 0.08);
+        border-left-color: var(--accent-blue);
+    }
+
+.file-name-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+}
+
+.file-actions i {
+    opacity: 0;
+    transition: 0.2s;
+    margin-left: 10px;
+    color: var(--text-muted);
+}
+
+    .file-actions i:hover {
+        color: var(--text-main);
+    }
+
+.file-item:hover .file-actions i {
+    opacity: 1;
+}
+
+/* --- ORTA HİSSƏ (KOD VƏ PREVIEW) --- */
+.main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.tabs-container {
+    display: flex;
+    background-color: var(--bg-sidebar);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-color);
+    flex-shrink: 0;
+}
+
+.tab {
+    padding: 10px 20px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    transition: 0.2s;
+}
+
+    .tab:hover {
+        background-color: var(--bg-hover);
+        color: var(--text-main);
+    }
+
+    .tab.active {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+    }
+
+        .tab.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-soft);
+        }
+
+.tab-close {
+    font-size: 16px;
+    border-radius: 50%;
+    padding: 2px;
+}
+
+    .tab-close:hover {
+        background-color: rgba(255,255,255,0.1);
+    }
+
+.editor-toolbar {
+    height: 46px;
+    flex-shrink: 0;
+    background-color: var(--bg-main);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+}
+
+.btn-soft {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-soft-primary {
+    background-color: rgba(88, 166, 255, 0.1);
+    color: var(--accent-blue);
+    border-color: rgba(88, 166, 255, 0.2);
+}
+
+    .btn-soft-primary:hover {
+        background-color: var(--accent-blue);
+        color: #fff;
+    }
+
+.btn-soft-success {
+    background-color: rgba(63, 185, 80, 0.1);
+    color: var(--accent-green);
+    border-color: rgba(63, 185, 80, 0.2);
+}
+
+    .btn-soft-success:hover {
+        background-color: var(--accent-green);
+        color: #fff;
+    }
+
+.typing-text {
+    background: var(--gradient-soft);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    font-style: italic;
+    animation: softPulse 2s infinite ease-in-out;
+}
+
+@keyframes softPulse {
+    0% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.6;
+    }
+}
+
+/* --- SPLITTER VƏ KOD/PREVIEW QUTULARI --- */
+.workspace-split {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+.code-container {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+}
+
+.preview-container {
+    background-color: #ffffff;
+    position: relative;
+    height: 100%;
+    min-height: 0;
+}
+
+iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background-color: #ffffff;
+}
+
+.gutter-vertical {
+    width: 6px;
+    background-color: var(--bg-main);
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
+    cursor: col-resize;
+    z-index: 10;
+    transition: 0.2s;
+}
+
+    .gutter-vertical:hover, .gutter-vertical:active {
+        background: var(--gradient-soft);
+        border-color: transparent;
+    }
+
+/* --- SAĞ SİDEBAR: ÇAT --- */
+.chat-sidebar {
+    width: 300px;
+    min-width: 300px;
+    background-color: var(--bg-sidebar);
+    border-left: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    height: 100%;
+    min-height: 0;
+}
+
+.chat-header {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    border-bottom: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.chat-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    scroll-behavior: smooth;
+}
+
+.chat-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 85%;
+    animation: fadeIn 0.15s ease-out;
+}
+
+    .chat-msg.self {
+        align-self: flex-end;
+    }
+
+    .chat-msg.other {
+        align-self: flex-start;
+    }
+
+.msg-sender {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.chat-msg.self .msg-sender {
+    text-align: right;
+}
+
+.msg-time {
+    font-size: 9px;
+    opacity: 0.5;
+    margin-left: 4px;
+}
+
+.msg-bubble {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-main);
+    word-wrap: break-word;
+}
+
+.chat-msg.self .msg-bubble {
+    background-color: var(--accent-blue);
+    color: #fff;
+    border-bottom-right-radius: 2px;
+}
+
+.chat-msg.other .msg-bubble {
+    background-color: var(--bg-hover);
+    border-bottom-left-radius: 2px;
+}
+
+.chat-input-area {
+    padding: 12px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.chat-input {
+    flex: 1;
+    background-color: var(--bg-sidebar);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+}
+
+    .chat-input:focus {
+        border-color: var(--accent-blue);
+    }
+
+.btn-send {
+    background-color: rgba(88, 166, 255, 0.1);
+    color: var(--accent-blue);
+    border: none;
+    border-radius: 6px;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .btn-send:hover {
+        background-color: var(--accent-blue);
+        color: #fff;
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(2px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- KÖMƏKÇİ KLASSLAR --- */
+.remote-cursor-marker {
+    border-left: 2px solid var(--accent-blue);
+    position: absolute;
+    height: 100%;
+    z-index: 99;
+}
+
+.custom-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(13, 17, 23, 0.7);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background-color: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    width: 320px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    animation: modalFadeIn 0.2s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* --- ÜST NAVİQASİYA (Panel Toggle Düymələri) --- */
+.top-navigation-bar {
+    display: flex;
+    align-items: stretch;
+    background-color: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border-color);
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.toggle-panel-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+    .toggle-panel-btn:hover {
+        color: var(--text-main);
+        background-color: var(--bg-hover);
+    }
+
+.border-start-custom {
+    border-left: 1px solid var(--border-color) !important;
+}
+
+.toggle-panel-btn i {
+    font-size: 16px;
+}
+
+
+.tabs-container {
+    flex-grow: 1;
+    border-bottom: none !important; 
+}
+
+
+.sidebar {
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+    .sidebar.collapsed {
+        margin-left: -260px;
+    }
+
+.chat-sidebar {
+    transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+    .chat-sidebar.collapsed {
+        margin-right: -300px; 
+    }
+
+
+
+
+
+
+
+/* --- AŞAĞI TERMİNAL (KONSOL) PANELİ --- */
+.terminal-panel {
+    height: 250px;
+    background-color: #0d1117;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    overflow: hidden;
+    z-index: 100;
+}
+
+    .terminal-panel.collapsed {
+        height: 0;
+        border-top: none;
+    }
+
+.terminal-header {
+    height: 36px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.terminal-body {
+    flex: 1;
+    padding: 10px 15px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 13px;
+    color: #c9d1d9;
+}
+
+.terminal-log {
+    margin-bottom: 6px;
+    border-bottom: 1px dashed rgba(48, 54, 61, 0.5);
+    padding-bottom: 6px;
+    word-wrap: break-word;
+}
+
+    .terminal-log.error {
+        color: #f85149;
+        background-color: rgba(248, 81, 73, 0.1);
+        padding: 4px;
+        border-radius: 4px;
+    }
+
+    .terminal-log.warn {
+        color: #d29922;
+    }
+
+    .terminal-log.info {
+        color: #58a6ff;
+    }
+
+.terminal-time {
+    color: #8b949e;
+    font-size: 11px;
+    margin-right: 8px;
+    user-select: none;
+}
+
+.btn-soft-download {
+    background: rgba(63, 185, 80, 0.1); 
+    color: #3fb950; 
+    border: 1px solid rgba(63, 185, 80, 0.2);
+    transition: all 0.3s ease;
+}
+
+    .btn-soft-download:hover {
+        
+        background: linear-gradient(135deg, #2ea043 0%, #3fb950 100%);
+        color: white !important;
+        border-color: #3fb950;
+        box-shadow: 0 0 15px rgba(63, 185, 80, 0.4);
+        transform: translateY(-1px);
+    }
+
+    .btn-soft-download i {
+        color: inherit;
+    }

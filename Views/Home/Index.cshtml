@@ -1,0 +1,63 @@
+﻿@{
+    ViewData["Title"] = "CodeRoom - Birlikdə Öyrənin";
+}
+
+<div class="hero-section">
+    <div class="badge-mentor"><i class="bi bi-mortarboard-fill me-2"></i>Təhsil və Mentorluq Üçün İdeal</div>
+    <h1 class="hero-title">Kodu Birlikdə Yazaq,<br />Birlikdə Öyrənək.</h1>
+    <p class="hero-subtitle">
+        CodeRoom — proqramlaşdırmanı öyrətmək, interaktiv mentorluq sessiyaları keçirmək və "Pair Programming" etmək üçün ən müasir canlı platformadır.
+    </p>
+
+    @if (User?.Identity?.IsAuthenticated == true)
+    {
+        <a asp-controller="Project" asp-action="Index" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold shadow">
+            Layihələrə (Dashboard) Keçid <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold shadow me-3">
+            Pulsuz Qeydiyyat
+        </a>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill fw-bold">
+            Sistemə Daxil Ol
+        </a>
+    }
+</div>
+
+<div class="row g-4 mt-2 mb-5 pb-5">
+
+    <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+            <div class="feature-icon" style="color: #58a6ff;"><i class="bi bi-mic-fill"></i></div>
+            <h3 class="feature-title">Canlı Dərslər (WebRTC)</h3>
+            <p class="feature-desc">Tələbələrinizlə həm səsli, həm də video bağlantı quraraq kodları xarici proqramlara ehtiyac duymadan birbaşa izah edin.</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+            <div class="feature-icon" style="color: #2ea043;"><i class="bi bi-people-fill"></i></div>
+            <h3 class="feature-title">Pair Programming</h3>
+            <p class="feature-desc">Eyni anda eyni fayl üzərində işləyin. Siz kodu yazarkən komanda yoldaşınız hər hərfi real vaxtda görür.</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+            <div class="feature-icon" style="color: #f85149;"><i class="bi bi-shield-check"></i></div>
+            <h3 class="feature-title">Təhlükəsiz İzləmə</h3>
+            <p class="feature-desc">Tələbələrə "İzləyici" (Viewer) rolu verin. Onlar kodu sadəcə oxuya bilsin, dərsin gedişatına müdaxilə edə bilməsinlər.</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+        <div class="feature-card">
+            <div class="feature-icon" style="color: #d2a8ff;"><i class="bi bi-clock-history"></i></div>
+            <h3 class="feature-title">Ağıllı Snapshotlar</h3>
+            <p class="feature-desc">Dərsin əvvəlində və sonunda layihənin kopyasını alın. Fərqi göstərmək üçün keçmiş versiyalara anında qayıdın.</p>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,107 @@
+﻿@using CodeRoom.ViewModels.Project  
+@model PaginatedProjectVM
+@{
+    ViewData["Title"] = "Mənim Layihələrim";
+}
+
+<link rel="stylesheet" href="~/assets/css/dashboard.css" asp-append-version="true" />
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 dashboard-header">
+        <h2>Mənim Layihələrim</h2>
+        <a asp-action="Create" class="btn btn-primary fw-semibold rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-1"></i> Yeni Layihə
+        </a>
+    </div>
+
+   
+    @if (!Model.Projects.Any())
+    {
+        <div class="empty-state text-center mt-5">
+            <div class="mb-3 text-muted">
+                <i class="bi bi-folder-x" style="font-size: 4rem;"></i>
+            </div>
+            <h4 class="text-light">Heç bir layihəniz yoxdur</h4>
+            <p class="text-muted">Kod yazmağa başlamaq üçün ilk layihənizi yaradın.</p>
+            <a asp-action="Create" class="btn btn-primary mt-3 px-4 py-2 rounded-pill fw-semibold">
+                İlk layihənizi yaradın
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+          
+            @foreach (var item in Model.Projects)
+            {
+                <div class="col">
+                    <div class="card h-100 project-card bg-dark text-light border-secondary shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title text-truncate mb-0" title="@item.Name">@item.Name</h5>
+
+                                @if (item.Role == CodeRoom.Core.Enums.ProjectRole.Owner)
+                                {
+                                    <span class="badge bg-primary bg-opacity-25 text-primary rounded-pill px-3 border border-primary">Owner</span>
+                                }
+                                else if (item.Role == CodeRoom.Core.Enums.ProjectRole.Editor)
+                                {
+                                    <span class="badge bg-success bg-opacity-25 text-success rounded-pill px-3 border border-success">Editor</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary bg-opacity-25 text-light rounded-pill px-3 border border-secondary">Viewer</span>
+                                }
+                            </div>
+
+                            <p class="card-text small text-muted text-truncate">
+                                @(string.IsNullOrWhiteSpace(item.Description) ? "Təsvir yoxdur..." : item.Description)
+                            </p>
+                        </div>
+
+                        <div class="card-footer bg-transparent border-secondary d-flex justify-content-between align-items-center pb-3 pt-0">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar3 me-1"></i> @item.CreatedAt.ToString("dd MMM, yyyy")
+                            </small>
+                            <a asp-action="Open" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                Aç <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+      
+        @if (Model.TotalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-5 mb-4">
+                <ul class="pagination justify-content-center" data-bs-theme="dark">
+
+                    <li class="page-item @(!Model.HasPreviousPage ? "disabled" : "")">
+                        <a class="page-link shadow-sm bg-dark text-light border-secondary" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)">
+                            <i class="bi bi-chevron-left me-1"></i> Əvvəlki
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                            <a class="page-link shadow-sm @(i == Model.CurrentPage ? "bg-primary border-primary text-white" : "bg-dark text-light border-secondary")" asp-action="Index" asp-route-page="@i">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    <li class="page-item @(!Model.HasNextPage ? "disabled" : "")">
+                        <a class="page-link shadow-sm bg-dark text-light border-secondary" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)">
+                            Sonrakı <i class="bi bi-chevron-right ms-1"></i>
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+        }
+    }
+</div>

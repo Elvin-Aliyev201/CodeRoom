@@ -1,0 +1,125 @@
+﻿@model CodeRoom.ViewModels.Project.ProjectDashboardVM
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<link rel="stylesheet" href="~/assets/css/project-open.css" asp-append-version="true" />
+
+<div class="container project-header mt-4 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>@Model.Name</h2>
+            <div class="muted-text">
+                <i class="bi bi-info-circle me-1"></i>
+                @(!string.IsNullOrWhiteSpace(Model.Description) ? Model.Description : "Təsvir əlavə edilməyib")
+            </div>
+        </div>
+
+       <div class="d-flex gap-2 align-items-center">
+            
+            <a asp-controller="Project" asp-action="Members" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold shadow-sm">
+                <i class="bi bi-people-fill me-1"></i> Üzvlər
+            </a>
+
+            @if (Model.IsOwner)
+            {
+                <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#inviteModal">
+                    <i class="bi bi-person-plus-fill me-1"></i> Dəvət Et
+                </button>
+            }
+
+            <a href="/workspace/@Model.Id" class="btn btn-success rounded-pill px-4 fw-bold shadow ms-2" style="background-color: #238636; border-color: rgba(240, 246, 252, 0.1);">
+                <i class="bi bi-code-square me-1"></i> İş Mühitinə Keç
+            </a>
+
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <div class="muted-label" style="color: #1c498a;"><i class="bi bi-people me-1"></i> Fayllar</div>
+                <div class="big-number" style="color:#1c498a">@Model.FileCount</div>
+                <div class="badge bg-success rounded-pill px-3 mt-2">Aktiv Fayllar</div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="stat-card" style="border-color: #2ea043;">
+                <div class="muted-label" style="color: #2ea043;"><i class="bi bi-people me-1"></i> Üzvlər</div>
+                <div class="big-number" style="color: #2ea043;">@Model.Membercount</div>
+                <div class="badge bg-success rounded-pill px-3 mt-2">Aktiv üzvlər</div>
+            </div>
+        </div>
+    </div>
+
+    @* <div class="action-card">
+        <div class="h5"><i class="bi bi-lightning-charge me-2 text-warning"></i>Sürətli Əməliyyatlar</div>
+        <div class="muted mb-3">Əsas funksiyalar üçün qısayollar</div>
+        <div class="d-flex gap-3">
+
+            <a asp-controller="WorkSpace" asp-action="AddFile" class="btn btn-outline-secondary px-4 rounded-pill fw-semibold shadow-sm transition-all">
+                <i class="bi bi-file-earmark-plus me-1 text-primary"></i> Fayl Yarat
+            </a>
+
+            <button class="btn btn-outline-secondary px-4 rounded-pill" disabled>
+                <i class="bi bi-mic me-1"></i> Zəng Otağı Yarat
+            </button>
+
+        </div>
+    </div>
+
+    <div class="action-card">
+        <div class="h5"><i class="bi bi-activity me-2" style="color: #58a6ff;"></i>Son Fəaliyyətlər</div>
+        <div class="muted">
+            <div class="p-4 text-center border rounded mt-3" style="border-color: #30363d !important; border-style: dashed !important;">
+                <i class="bi bi-clock-history fs-3 text-secondary mb-2 d-block"></i>
+                Fəaliyyət tarixçəsi tezliklə bura əlavə ediləcək.
+            </div>
+        </div>
+    </div> *@
+</div>
+
+<div class="modal fade" id="inviteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-link-45deg me-2 text-primary"></i>Dəvət Linki Yarat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="form-label" style="color: #8b949e;">İstifadəçi rolu:</label>
+                    <select id="inviteRole" class="form-select shadow-sm">
+                        <option value="Viewer">Viewer (Yalnız baxa bilər)</option>
+                        <option value="Editor">Editor (Dəyişiklik edə bilər)</option>
+                    </select>
+                </div>
+
+                <button type="button" id="generateInviteBtn" class="btn btn-success w-100 fw-bold py-2 shadow-sm" data-project-id="@Model.Id">
+                    <i class="bi bi-magic me-1"></i> Linki Yarat
+                </button>
+
+                <div id="inviteLinkContainer" class="mt-4 d-none">
+                    <label class="form-label" style="color: #8b949e; font-size: 0.9rem;">
+                        <i class="bi bi-stopwatch me-1"></i> Link 24 saat keçərlidir:
+                    </label>
+                    <div class="input-group shadow-sm">
+                        <input type="text" id="inviteLinkInput" class="form-control" readonly />
+                        <button class="btn btn-outline-secondary fw-semibold" type="button" id="copyLinkBtn">
+                            <i class="bi bi-clipboard me-1"></i> Kopyala
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/js/project-open.js" asp-append-version="true"></script>
+}

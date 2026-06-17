@@ -1,0 +1,389 @@
+﻿@using CodeRoom.ViewModels.Room
+@model RoomViewModel
+@{
+    ViewData["Title"] = "Otaq: " + Model.Name;
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Video Qutularının Dizaynı */
+        .video-container {
+            flex: 1;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-box {
+            position: relative;
+            width: 45%;
+            max-width: 600px;
+            aspect-ratio: 16/9;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #30363d;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Kimin kim olduğunu bilmək üçün etiketlər */
+        .video-label {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .btn-leave {
+            background-color: #da3633;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            /* İdarəetmə Paneli Dizaynı */
+            .controls-bar
+
+        {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #161b22;
+            border-radius: 10px;
+            border: 1px solid #30363d;
+        }
+
+        .control-btn {
+            background-color: #21262d;
+            color: #c9d1d9;
+            border: 1px solid #30363d;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .control-btn:hover {
+                background-color: #30363d;
+            }
+
+            .control-btn.danger {
+                background-color: #da3633;
+                border-color: #da3633;
+                color: white;
+            }
+
+        /* İkonlar üçün stil */
+        .status-icon {
+            font-size: 14px;
+            margin-left: 5px;
+        }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h2 style="margin: 0; color: #58a6ff;">🎙️ @Model.Name</h2>
+        </div>
+        <button class="btn-leave" onclick="leaveRoom()">🚪 Otaqdan Çıx</button>
+    </div>
+
+    <div class="video-container">
+        <div class="video-box">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="video-label">
+                Mən
+                <span id="localAudioIcon" class="status-icon"></span>
+                <span id="localVideoIcon" class="status-icon"></span>
+            </div>
+        </div>
+
+        <div class="video-box">
+            <video id="remoteVideo" autoplay playsinline></video>
+            <div class="video-label">
+                Qarşı Tərəf
+                <span id="remoteAudioIcon" class="status-icon"></span>
+                <span id="remoteVideoIcon" class="status-icon"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-bar">
+        <button id="btnMute" class="control-btn" onclick="toggleMute()">🎤 Səsi Bağla</button>
+        <button id="btnCamera" class="control-btn" onclick="toggleCamera()">📷 Kameranı Bağla</button>
+    </div>
+
+    <script>
+        const roomId = "@Model.Id";
+        let localStream = null;
+        let peerConnection = null; // WebRTC Obyektimiz
+
+        // 1. SIGNALR QURULUMU (Bizim poçtalyonumuz)
+        const signalingConnection = new signalR.HubConnectionBuilder()
+            .withUrl("/hubs/workspace")
+            .withAutomaticReconnect()
+            .build();
+
+        // WebRTC Konfiqurasiyası (Google-un pulsuz STUN serveri - ip tapmaq üçün)
+        const rtcConfig = {
+            iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+        };
+
+        // ==========================================
+        // 1️⃣ MEDIA CAPTURE (Kamera/Mikrofon)
+        // ==========================================
+        async function startMedia() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('localVideo').srcObject = localStream;
+                console.log("✅ Kamera və mikrofon uğurla açıldı!");
+            } catch (err) {
+                console.error("❌ Media Xətası:", err);
+                alert("Kamera və ya mikrofona icazə vermədiniz!");
+            }
+        }
+
+        // ==========================================
+        // 2️⃣ WEBRTC BAĞLANTISININ QURULMASI
+        // ==========================================
+        function setupWebRTC() {
+            peerConnection = new RTCPeerConnection(rtcConfig);
+
+            // A) Mənim (Local) stream-imi bağlantıya əlavə edirik (Qarşı tərəfə getməsi üçün)
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                });
+            }
+
+            // B) Qarşı tərəfin (Remote) videosu gələndə nə edək? (Ekrana basırıq!)
+            peerConnection.ontrack = (event) => {
+                console.log("📺 Qarşı tərəfin videosu gəldi!");
+                const remoteVideo = document.getElementById('remoteVideo');
+                // Səslər üst-üstə minməsin deyə video track-i yoxlayırıq
+                if (remoteVideo.srcObject !== event.streams[0]) {
+                    remoteVideo.srcObject = event.streams[0];
+                    document.querySelector('.video-box:nth-child(2) .video-label').innerText = "Qarşı Tərəf (Bağlandı)";
+                }
+            };
+
+            // C) ICE Candidate (Şəbəkə marşrutları) tapılanda nə edək? (SignalR ilə qarşıya atırıq)
+            peerConnection.onicecandidate = (event) => {
+                if (event.candidate) {
+                    console.log("🧊 ICE Candidate göndərilir...");
+                    signalingConnection.invoke("SendIceCandidate", roomId, JSON.stringify(event.candidate))
+                        .catch(err => console.error(err));
+                }
+            };
+        }
+
+        // ==========================================
+        // 3️⃣ SIGNALR DİNLƏYİCİLƏRİ (Signaling Logic)
+        // ==========================================
+
+        // Kimsə otağa girəndə zəngi BİZ başladırıq (Mən burdaydım, o gəldi)
+        signalingConnection.on("PeerJoined", async () => {
+            console.log("👋 Otağa kimsə gəldi! Zəngi başladırıq (Offer göndərilir)...");
+
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer); // Öz təklifimizi qeyd edirik
+
+            // Təklifi poçtalyonla atırıq
+            signalingConnection.invoke("SendOffer", roomId, JSON.stringify(offer))
+                .catch(err => console.error(err));
+        });
+
+        // Kimsə mənə təklif atanda (Deməli mən otağa sonradan girmişəm)
+        signalingConnection.on("ReceiveOffer", async (offerJson) => {
+            console.log("📥 Təklif (Offer) gəldi! Cavab veririk...");
+
+            const offer = JSON.parse(offerJson);
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(offer)); // Qarşının təklifini oxuyuruq
+
+            const answer = await peerConnection.createAnswer(); // Cavab yazırıq
+            await peerConnection.setLocalDescription(answer);
+
+            // Cavabı poçtalyonla geri atırıq
+            signalingConnection.invoke("SendAnswer", roomId, JSON.stringify(answer))
+                .catch(err => console.error(err));
+        });
+
+        // Mənim təklifimə cavab gələndə
+        signalingConnection.on("ReceiveAnswer", async (answerJson) => {
+            console.log("📥 Cavab (Answer) gəldi! Bağlantı qurulur...");
+            const answer = JSON.parse(answerJson);
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(answer)); // Məktubu oxuyub zəngi bağlayırıq
+        });
+
+        // Qarşı tərəfdən şəbəkə marşrutu (ICE) gələndə
+        signalingConnection.on("ReceiveIceCandidate", async (candidateJson) => {
+            console.log("🧊 ICE Candidate qəbul edildi, bağlantıya əlavə olunur...");
+            const candidate = JSON.parse(candidateJson);
+            if (peerConnection) {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
+                    .catch(err => console.error("ICE Xətası:", err));
+            }
+        });
+
+        // ==========================================
+        // 4️⃣ SİSTEMİN BAŞLAMA ARDICILLIĞI
+        // ==========================================
+        async function initRoom() {
+            await startMedia(); // 1. Əvvəlcə mütləq kamera açılmalıdır
+            setupWebRTC();      // 2. WebRTC motoru işə düşür
+
+            try {
+                await signalingConnection.start(); // 3. Poçtalyon oyanır
+                console.log("✅ SignalR qoşuldu!");
+                await signalingConnection.invoke("JoinVideoRoom", roomId); // Otağa girdiyimizi xəbər veririk
+            } catch (err) {
+                console.error("❌ SignalR Xətası:", err);
+            }
+        }
+
+        // Otaqdan çıxış məntiqi
+        function leaveRoom() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop()); // Kameranı tam söndür
+            }
+            if (peerConnection) {
+                peerConnection.close(); // Zəngi kəs
+            }
+            signalingConnection.stop(); // Poçtalyonu qov
+            window.close(); // Tab-ı bağla
+        }
+
+        window.addEventListener("beforeunload", leaveRoom);
+
+        // Səhifə yüklənəndə sistemi başlat
+        document.addEventListener('DOMContentLoaded', initRoom);
+
+
+
+
+        // ==========================================
+        // DAY 25: CALL CONTROLS (MUTE & CAMERA OFF)
+        // ==========================================
+        let isAudioMuted = false;
+        let isVideoOff = false;
+
+        // 1. Mikrofonu İdarə Etmək
+        function toggleMute() {
+            if (!localStream) return;
+
+            // Stream-in içindəki audio kanalını tapırıq
+            const audioTrack = localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                isAudioMuted = !isAudioMuted;
+                audioTrack.enabled = !isAudioMuted; // ƏSL SEHR BURDADIR! (false = səssiz, true = səsli)
+
+                // Öz UI-mızı yeniləyirik
+                const btn = document.getElementById('btnMute');
+                btn.innerHTML = isAudioMuted ? "🔇 Səsi Aç" : "🎤 Səsi Bağla";
+                btn.classList.toggle("danger", isAudioMuted);
+                document.getElementById('localAudioIcon').innerText = isAudioMuted ? "🔇" : "";
+
+                // SignalR vasitəsilə qarşı tərəfə xəbər veririk
+                signalingConnection.invoke("SendMediaState", roomId, "audio", !isAudioMuted)
+                    .catch(err => console.error(err));
+            }
+        }
+
+        // 2. Kameranı İdarə Etmək
+        function toggleCamera() {
+            if (!localStream) return;
+
+            // Stream-in içindəki video kanalını tapırıq
+            const videoTrack = localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                isVideoOff = !isVideoOff;
+                videoTrack.enabled = !isVideoOff; // false olanda qarşı tərəf qara ekran/donmuş kadr görür
+
+                // Öz UI-mızı yeniləyirik
+                const btn = document.getElementById('btnCamera');
+                btn.innerHTML = isVideoOff ? "🚫 Kameranı Aç" : "📷 Kameranı Bağla";
+                btn.classList.toggle("danger", isVideoOff);
+                document.getElementById('localVideoIcon').innerText = isVideoOff ? "🚫" : "";
+
+                // SignalR vasitəsilə qarşı tərəfə xəbər veririk
+                signalingConnection.invoke("SendMediaState", roomId, "video", !isVideoOff)
+                    .catch(err => console.error(err));
+            }
+        }
+
+        // 3. Qarşı Tərəfdən (Remote) Gələn UI Yenilənmələri
+        signalingConnection.on("ReceiveMediaState", (mediaType, isEnabled) => {
+            console.log(`📡 Qarşı tərəf ${mediaType} vəziyyətini dəyişdi: ${isEnabled ? "Açıq" : "Bağlı"}`);
+
+            if (mediaType === "audio") {
+                // Əgər isEnabled false-dursa (səs kəsilibsə), 🔇 ikonunu göstər
+                document.getElementById('remoteAudioIcon').innerText = isEnabled ? "" : "🔇";
+            } else if (mediaType === "video") {
+                // Əgər isEnabled false-dursa (kamera bağlanıbsa), 🚫 ikonunu göstər
+                document.getElementById('remoteVideoIcon').innerText = isEnabled ? "" : "🚫";
+            }
+        });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+</body>
+</html>

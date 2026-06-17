@@ -1,0 +1,111 @@
+﻿@using CodeRoom.Core.Enums
+@model CodeRoom.ViewModels.Project.ProjectMembersVM
+@{
+    ViewData["Title"] = "Layihə Üzvləri - " + Model.ProjectName;
+}
+
+<link rel="stylesheet" href="~/assets/css/project-members.css" asp-append-version="true" />
+
+<div class="container members-header mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people-fill" style="color: #58a6ff;"></i> @Model.ProjectName - Üzvlər</h2>
+        <a asp-controller="Project" asp-action="Open" asp-route-id="@Model.ProjectId" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> İş Mühitinə (Workspace) Qayıt
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        @if (Model.IsOwner)
+        {
+            <div class="col-lg-4">
+                <div class="member-card">
+                    <div class="member-card-header">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-person-plus me-2 text-success"></i>Yeni Üzv Əlavə Et</h5>
+                    </div>
+                    <div class="member-card-body">
+                        <form asp-action="AddMember" asp-route-id="@Model.ProjectId" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">İstifadəçi Adı və ya Email</label>
+                                <input type="text" name="Query" class="form-control custom-input" placeholder="məs: @@johndoe" required />
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 fw-semibold shadow-sm">
+                                Əlavə Et
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-lg-@((Model.IsOwner) ? "8" : "12")">
+            <div class="member-card">
+                <div class="table-responsive">
+                    <table class="table-dark-custom">
+                        <thead>
+                            <tr>
+                                <th>İstifadəçi</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                @if (Model.IsOwner)
+                                {
+                                    <th class="text-end">Əməliyyat</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in Model.Members)
+                            {
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-person-circle me-2" style="color: #8b949e;"></i>
+                                        <strong style="color: #c9d1d9;">@member.UserName</strong>
+                                    </td>
+                                    <td style="color: #8b949e;">@member.Email</td>
+                                    <td>
+                                        @if (Model.IsOwner)
+                                        {
+                                            <form asp-action="ChangeRole" asp-route-id="@Model.ProjectId" method="post" class="d-inline">
+                                                <input type="hidden" name="MemberId" value="@member.MemberId" />
+
+                                                <select name="NewRole" class="form-select form-select-sm d-inline-block w-auto role-select auto-submit-role">
+                                                    <option value="@ProjectRole.Owner" selected="@(member.Role == ProjectRole.Owner)">Owner</option>
+                                                    <option value="@ProjectRole.Editor" selected="@(member.Role == ProjectRole.Editor)">Editor</option>
+                                                    <option value="@ProjectRole.Viewer" selected="@(member.Role == ProjectRole.Viewer)">Viewer</option>
+                                                </select>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge" style="background-color: rgba(139, 148, 158, 0.1); color: #8b949e; border: 1px solid rgba(139, 148, 158, 0.4);">
+                                                @member.Role
+                                            </span>
+                                        }
+                                    </td>
+
+                                    @if (Model.IsOwner)
+                                    {
+                                        <td class="text-end">
+                                            <form asp-action="RemoveMember" asp-route-id="@Model.ProjectId" method="post" class="d-inline delete-member-form" data-username="@member.UserName">
+                                                <input type="hidden" name="memberId" value="@member.MemberId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Layihədən Sil">
+                                                    <i class="bi bi-person-x-fill"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/js/project-members.js" asp-append-version="true"></script>
+}

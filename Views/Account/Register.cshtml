@@ -1,0 +1,69 @@
+﻿@model CodeRoom.ViewModels.Account.RegisterVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Qeydiyyat";
+}
+
+<div class="auth-container">
+
+    <div class="auth-brand">
+        <i class="bi bi-code-square"></i>
+        <div class="auth-brand-text">CodeRoom</div>
+    </div>
+
+    <div class="auth-card">
+        <h3 class="auth-title">Hesab Yarat</h3>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Name" class="form-label">Ad</label>
+                    <input asp-for="Name" class="form-control" placeholder="Adınız" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Surname" class="form-label">Soyad</label>
+                    <input asp-for="Surname" class="form-control" placeholder="Soyadınız" />
+                    <span asp-validation-for="Surname" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">İstifadəçi adı</label>
+                <input asp-for="Username" class="form-control" placeholder="johndoe123" />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-poçt ünvanı</label>
+                <input asp-for="Email" class="form-control" placeholder="ad@misal.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifrə</label>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">Şifrəni təsdiqlə</label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-auth">Qeydiyyatdan Keç</button>
+        </form>
+
+        <div class="auth-links">
+            <span>Artıq hesabınız var?</span>
+            <a asp-action="Login">Daxil ol</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

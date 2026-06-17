@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #58a6ff 0%, #8957e5 100%);
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+            .header h1 {
+                color: #ffffff;
+                margin: 0;
+                font-size: 24px;
+                letter-spacing: 1px;
+            }
+
+        .content {
+            padding: 30px;
+            text-align: center;
+        }
+
+            .content p {
+                font-size: 16px;
+                line-height: 1.6;
+                color: #c9d1d9;
+            }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 25px 0;
+            background-color: #238636;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #8b949e;
+            border-top: 1px solid #30363d;
+            background-color: #0d1117;
+        }
+
+        .code-block {
+            background-color: #0d1117;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #58a6ff;
+            font-size: 14px;
+            margin: 20px 0;
+            border: 1px dashed #30363d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>&lt;CodeRoom /&gt;</h1>
+        </div>
+        <div class="content">
+            <h2 style="color: #ffffff;">Xoş gəldiniz, {{UserName}}!</h2>
+            <p>CodeRoom ailəsinə qoşulduğunuz üçün təşəkkür edirik. Birlikdə kod yazmaq, layihələr inkişaf etdirmək və sərhədləri aşmaq üçün demək olar ki, hazırsınız.</p>
+
+            <div class="code-block">
+                > Sistem: Hesabın təsdiqlənməsi gözlənilir...<br />
+                > Status: Gözləmədə
+            </div>
+
+            <p>Hesabınızı tam aktivləşdirmək və kodlaşdırmağa başlamaq üçün aşağıdakı düyməyə klikləyin:</p>
+
+            <a href="{{Link}}" class="btn">Hesabı Təsdiqlə və Daxil Ol</a>
+        </div>
+        <div class="footer">
+            <p>Əgər bu qeydiyyatı siz etməmisinizsə, bu emaili təhlükəsiz şəkildə silə bilərsiniz.</p>
+            <p>&copy; 2026 CodeRoom Platforması. Bütün hüquqlar qorunur.</p>
+        </div>
+    </div>
+</body>
+</html>

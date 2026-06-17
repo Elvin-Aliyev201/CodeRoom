@@ -1,0 +1,223 @@
+﻿/* =========================================
+   CODEROOM PREMIUM UI/UX (DARK + GRADIENT)
+   ========================================= */
+:root {
+    --bg-main: #0b0f19; /* Ən tünd arxa plan (Editor arxası) */
+    --bg-sidebar: #111827; /* Sol menyu rəngi */
+    --bg-panel: #1f2937; /* Tablar və toolbar rəngi */
+    --bg-hover: #374151; /* Hover effekti */
+    --border-color: #374151; /* Zərif xətlər */
+    --text-main: #f3f4f6; /* Əsas mətn */
+    --text-muted: #9ca3af; /* İkinci dərəcəli mətn */
+    --accent-blue: #00d2ff; /* Neon Göy */
+    --accent-red: #ff4b4b; /* Soft Qırmızı */
+    --gradient-primary: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-red) 100%);
+}
+
+/* Təməl Sıfırlama */
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    width: 100vw;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', system-ui, sans-serif;
+    overflow: hidden; /* Əsas səhifənin scroll-unu kəsirik */
+}
+
+/* Xüsusi Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-panel);
+    border-radius: 4px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--bg-hover);
+    }
+
+/* Əsas Karkas (Flex) */
+.ide-wrapper {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* 1. SİDEBAR (Sol Menyu) */
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    padding: 15px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.explorer-header {
+    padding: 10px 15px;
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+/* File İtem-ləri */
+.file-item {
+    padding: 6px 15px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-left: 3px solid transparent;
+}
+
+    .file-item:hover {
+        background-color: rgba(255,255,255,0.05);
+    }
+
+    .file-item.active {
+        background-color: rgba(0, 210, 255, 0.1);
+        border-left-color: var(--accent-blue);
+    }
+
+.file-name-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+}
+
+.file-actions i {
+    opacity: 0;
+    transition: opacity 0.2s;
+    margin-left: 10px;
+}
+
+.file-item:hover .file-actions i {
+    opacity: 1;
+}
+
+/* 2. EDITOR SAHƏSİ (Sağ Tərəf) */
+.main-area {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0; /* Flexbox overflow qarşısını almaq üçün vacibdir */
+}
+
+/* Tablar */
+.tabs-container {
+    display: flex;
+    background-color: var(--bg-sidebar);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    background-color: transparent;
+    border-right: 1px solid var(--border-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    transition: all 0.2s;
+}
+
+    .tab:hover {
+        background-color: var(--bg-hover);
+    }
+
+    .tab.active {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+    }
+        /* Aktiv tabın üstündəki neon xətt */
+        .tab.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+.tab-close {
+    font-size: 16px;
+    border-radius: 50%;
+}
+
+    .tab-close:hover {
+        background-color: rgba(255,255,255,0.1);
+    }
+
+/* Toolbar */
+.editor-toolbar {
+    height: 40px;
+    background-color: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 15px;
+}
+
+/* Qradiyent Düymələr */
+.btn-gradient {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .btn-gradient:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 210, 255, 0.3);
+    }
+
+/* 3. İŞ SAHƏSİ VƏ SPLITTER (Ayırıcı) */
+.workspace-split {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.code-container {
+    height: 100%;
+    position: relative; /* Monaco üçün mütləqdir */
+}
+
+/* Ayırıcı xətt (Gutter) */
+.gutter-vertical {
+    width: 6px;
+    background-color: var(--border-color);
+    cursor: col-resize;
+    transition: background-color 0.2s;
+    z-index: 10;
+}
+
+    .gutter-vertical:hover, .gutter-vertical:active {
+        background: var(--gradient-primary);
+    }
+
+.preview-container {
+    height: 100%;
+    background-color: #fff; /* İframe arxası ağ olsun */
+}

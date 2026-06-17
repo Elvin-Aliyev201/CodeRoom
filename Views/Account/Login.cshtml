@@ -1,0 +1,54 @@
+﻿@model CodeRoom.ViewModels.Account.LoginVM
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Daxil ol";
+    var returnUrl = (string?)ViewBag.ReturnUrl;
+}
+
+<div class="auth-container">
+
+    <div class="auth-brand">
+        <i class="bi bi-code-square"></i>
+        <div class="auth-brand-text">CodeRoom</div>
+    </div>
+
+    <div class="auth-card">
+        <h3 class="auth-title">Xoş Gəldiniz</h3>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnURL" value="@returnUrl" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center"></div>
+
+            <div class="mb-3">
+                <label asp-for="UsernameOrEmail" class="form-label">İstifadəçi adı və ya E-poçt</label>
+                <input asp-for="UsernameOrEmail" class="form-control" placeholder="johndoe / ad@misal.com" />
+                <span asp-validation-for="UsernameOrEmail" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifrə</label>
+                <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="IsPersistent" class="form-check-input bg-dark border-secondary" />
+                <label asp-for="IsPersistent" class="form-check-label" style="color: #8b949e; font-size: 0.9rem;">
+                    Məni xatırla
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-auth">Sistemə Daxil Ol</button>
+        </form>
+
+        <div class="auth-links">
+            <span>Hesabınız yoxdur?</span>
+            <a asp-action="Register">Pulsuz Qeydiyyat</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

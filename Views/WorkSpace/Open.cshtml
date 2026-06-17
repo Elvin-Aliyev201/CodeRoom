@@ -1,0 +1,221 @@
+﻿@using CodeRoom.ViewModels.WorkSpace
+@model WorkspaceVM
+@{
+    ViewData["Title"] = "Workspace - " + Model.ProjectName;
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/assets/css/workspace.css" asp-append-version="true" />
+</head>
+<body>
+
+    <div class="ide-wrapper">
+
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-truncate" style="font-size: 1rem; color: #fff;">@Model.ProjectName</span>
+                <div>
+                    <a asp-controller="Project" asp-action="Members" asp-route-id="@Model.ProjectId" class="text-light text-decoration-none me-2" title="Layihə Üzvləri">
+                        <i class="bi bi-people-fill"></i>
+                    </a>
+                    <a asp-controller="Project" asp-action="Open" asp-route-id="@Model.ProjectId" class="text-light text-decoration-none" title="Dashboard">
+                        <i class="bi bi-house-door"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div style="padding: 10px 15px; border-bottom: 1px solid var(--border-color);">
+                <div style="color: var(--text-muted); font-size: 12px; font-weight: 600; margin-bottom: 8px;">ONLAYN ÜZVLƏR</div>
+                <div id="online-users-list"></div>
+            </div>
+
+            <div class="explorer-header d-flex justify-content-between align-items-center mt-3 border-top pt-3">
+                <span><i class="bi bi-camera-video me-1"></i> OTAQLAR (ZƏNG)</span>
+                <button onclick="createNewRoom()" class="btn btn-sm btn-primary py-0 px-2" style="font-size: 10px;">+ Yeni</button>
+            </div>
+            <div id="roomList" style="display: flex; flex-direction: column; gap: 5px; padding: 0 10px; max-height: 200px; overflow-y: auto; overflow-x: hidden; margin-top: 10px;"></div>
+
+            <div class="explorer-header d-flex justify-content-between align-items-center mt-3 border-top pt-3">
+                <span>EXPLORER</span>
+                @if (!Model.IsReadOnly)
+                {
+                    <i class="bi bi-file-earmark-plus fs-6 text-light" style="cursor:pointer; transition: 0.2s;" title="Yeni Fayl" onclick="addFileUI()" onmouseover="this.style.color='var(--accent-blue)'" onmouseout="this.style.color='white'"></i>
+                }
+            </div>
+
+            <div id="fileList" class="flex-grow-1 overflow-auto mt-1">
+                @foreach (var file in Model.Files)
+                {
+                    <div class="file-item flex-column align-items-stretch" id="file-item-@file.Id">
+                        <div class="file-display d-flex justify-content-between align-items-center w-100" onclick="openFile(@file.Id, '@file.Name')">
+                            <span class="d-flex align-items-center">
+                                <i class="bi bi-file-earmark-code me-2" style="color: var(--accent-blue);"></i>
+                                <span class="file-name-text text-light">@file.Name</span>
+                            </span>
+                            @if (!Model.IsReadOnly)
+                            {
+                                <div class="file-actions" onclick="event.stopPropagation();">
+                                    <i class="bi bi-pencil text-light" onclick="startInlineRename(@file.Id, '@file.Name')" title="Adını Dəyiş"></i>
+                                    <i class="bi bi-trash text-danger" onclick="deleteFile(@file.Id, '@file.Name')" title="Sil"></i>
+                                </div>
+                            }
+                        </div>
+                        <div class="file-edit d-none w-100 mt-1" onclick="event.stopPropagation();">
+                            <input type="text" class="form-control form-control-sm bg-dark text-light border-secondary rename-input" value="@file.Name" spellcheck="false" />
+                            <small class="text-danger rename-error d-none" style="font-size: 11px; margin-top: 4px; display: block;"></small>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="explorer-header mt-auto border-top pt-3">
+                <i class="bi bi-clock-history me-1"></i> SNAPSHOTS (TARİXÇƏ)
+            </div>
+            <div id="snapshotList" style="display: flex; flex-direction: column; gap: 5px; padding: 0 10px 10px 10px; max-height: 250px; overflow-y: auto; overflow-x: hidden;"></div>
+        </div>
+
+        <div class="main-area">
+
+            <div class="top-navigation-bar">
+                <button class="toggle-panel-btn" onclick="toggleLeftSidebar()" title="Gəzinti panelini aç/bağla">
+                    <i class="bi bi-layout-sidebar"></i>
+                </button>
+
+                <div class="tabs-container" id="tabsContainer"></div>
+
+                <button class="toggle-panel-btn border-start-custom" onclick="toggleChatSidebar()" title="Çatı aç/bağla">
+                    <i class="bi bi-chat-right-text"></i>
+                </button>
+            </div>
+
+            <div id="editorToolbar" class="editor-toolbar d-none">
+                <div class="d-flex align-items-center gap-3">
+                    <span id="saveStatus" class="text-muted" style="font-size: 0.85rem;"><i class="bi bi-cloud-check"></i> Saved</span>
+                    <span id="typing-indicator" class="typing-text" style="display: none;"></span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="form-check form-switch text-light mb-0">
+                        <input class="form-check-input bg-secondary border-0" type="checkbox" id="autoRunToggle" checked>
+                        <label class="form-check-label text-muted" style="font-size: 0.85rem; cursor: pointer;" for="autoRunToggle">Auto-run</label>
+                    </div>
+
+                    <button class="btn-soft btn-soft-primary" onclick="toggleTerminal()" title="Terminalı Aç/Bağla">
+                        <i class="bi bi-terminal me-1"></i> Konsol
+                    </button>
+
+                    <button class="btn-soft btn-soft-primary" onclick="formatCode()" title="Kodu Səliqəyə Sal (Shift + Alt + F)">
+                        <i class="bi bi-magic me-1"></i> Formatla
+                    </button>
+
+                    <button class="btn-soft btn-soft-primary" onclick="manualRunPreview()" title="Kodu İşlət">
+                        <i class="bi bi-play-fill"></i> Run
+                    </button>
+
+                    <button class="btn-soft btn-soft-primary" onclick="createSnapshot()" title="Mövcud vəziyyəti yaddaşda saxla">
+                        <i class="bi bi-camera"></i> Snapshot Al
+                    </button>
+                    <button class="btn-soft btn-soft-download" onclick="downloadCode()" title="Kodu Kompyuterə Endir">
+                        <i class="bi bi-download me-1"></i> Endir
+                    </button>
+
+                    @if (!Model.IsReadOnly)
+                    {
+                        <button class="btn-soft btn-soft-success" onclick="manualSave()" title="Ctrl+S / Cmd+S">
+                            <i class="bi bi-save"></i> Save
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div id="welcomeScreen" class="d-flex flex-column justify-content-center align-items-center flex-grow-1">
+                <div style="background: var(--gradient-soft); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    <i class="bi bi-braces-asterisk" style="font-size: 6rem;"></i>
+                </div>
+                <h3 class="mt-3 text-light fw-bold">CodeRoom Workspace</h3>
+                <p class="text-muted">Kod yazmağa başlamaq üçün soldan bir fayl seçin və ya yeni fayl yaradın.</p>
+            </div>
+
+            <div id="workspaceContainer" class="workspace-split d-none">
+                <div id="editorContainer" class="code-container" style="width: 50%;"></div>
+                <div id="gutter" class="gutter-vertical"></div>
+                <div id="previewContainer" class="preview-container" style="flex: 1;">
+                    <iframe id="previewFrame" sandbox="allow-scripts allow-modals"></iframe>
+                </div>
+            </div>
+
+            <textarea id="hiddenInitialContent" class="d-none">@(Model.ActiveFile?.Content ?? "")</textarea>
+            
+            <div id="terminalPanel" class="terminal-panel collapsed">
+                <div class="terminal-header">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-terminal-fill me-2 text-primary"></i> <span>GƏLİŞDİRİCİ KONSOLU</span>
+                    </div>
+                    <div>
+                        <button class="btn-soft px-2 py-1" onclick="clearTerminal()" title="Konsolu Təmizlə"><i class="bi bi-trash"></i></button>
+                        <button class="btn-soft px-2 py-1" onclick="toggleTerminal()" title="Aşağı Sal"><i class="bi bi-chevron-down"></i></button>
+                    </div>
+                </div>
+                <div id="terminalOutput" class="terminal-body">
+                    <div class="terminal-log info"><span class="terminal-time">[Sistem]</span> Terminal hazır vəziyyətdədir. Dəyişənləri və xətaları izləyir...</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="chat-sidebar" id="chatSidebar">
+            <div class="chat-header">
+                <span><i class="bi bi-chat-dots me-2" style="color: var(--accent-blue);"></i> Layihə Çatı</span>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" class="chat-input" placeholder="Mesaj yazın..." autocomplete="off">
+                <button id="btnSendChat" class="btn-send" onclick="sendChatMessage()" title="Göndər (Enter)">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="snapshotModal" class="custom-modal" style="display: none;">
+        <div class="modal-content">
+            <h3 style="margin-top: 0; font-size: 15px; color: var(--text-main);">📸 Yeni Snapshot</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Bu vəziyyəti xatırlamaq üçün qısa bir ad yazın.</p>
+            <input type="text" id="snapshotNameInput" class="chat-input" placeholder="məs: Login ekranı bitdi..." style="width: 100%; box-sizing: border-box; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn-soft" onclick="closeSnapshotModal()" style="color: var(--text-muted); background: transparent; border: 1px solid var(--border-color);">Ləğv et</button>
+                <button class="btn-soft btn-soft-primary" onclick="confirmSnapshot()">Yadda saxla</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
+
+    <script>
+        window.workspaceConfig = {
+            projectId: @Model.ProjectId,
+            isReadOnly: @(Model.IsReadOnly ? "true" : "false"),
+            initialFileId: @(Model.ActiveFile?.Id ?? 0),
+            initialFileName: '@Html.Raw(Model.ActiveFile?.Name)',
+            userName: "@(User.Identity?.Name ?? "İstifadəçi")"
+        };
+    </script>
+
+    <script src="~/assets/js/workopen.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+﻿
+
+.members-header h2 {
+    color: #c9d1d9;
+    font-weight: 800;
+}
+
+/* Xüsusi Kart Dizaynı */
+.member-card {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.member-card-header {
+    background: linear-gradient(90deg, #1f242c, #161b22);
+    border-bottom: 1px solid #30363d;
+    padding: 20px;
+    color: #c9d1d9;
+}
+
+.member-card-body {
+    padding: 20px;
+}
+
+/* Form Elementləri */
+.form-label {
+    color: #8b949e;
+    font-weight: 500;
+}
+
+.custom-input {
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+}
+
+    .custom-input:focus {
+        background-color: #0d1117;
+        color: #c9d1d9;
+        border-color: #58a6ff;
+        box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+    }
+
+/* Qaranlıq Tema Cədvəli (Dark Table) */
+.table-dark-custom {
+    width: 100%;
+    color: #c9d1d9;
+    margin-bottom: 0;
+}
+
+    .table-dark-custom th {
+        background-color: #21262d;
+        color: #8b949e;
+        border-bottom: 1px solid #30363d;
+        padding: 15px 20px;
+        font-weight: 600;
+    }
+
+    .table-dark-custom td {
+        background-color: transparent;
+        border-bottom: 1px solid #30363d;
+        padding: 15px 20px;
+        vertical-align: middle;
+    }
+
+    .table-dark-custom tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+        .table-dark-custom tbody tr:hover td {
+            background-color: rgba(88, 166, 255, 0.05); 
+        }
+
+
+.role-select {
+    background-color: #0d1117;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+    .role-select:focus {
+        border-color: #58a6ff;
+        box-shadow: none;
+    }

@@ -1,0 +1,213 @@
+﻿@{
+    ViewData["Title"] = "Profilim";
+}
+<style>
+   
+
+    .coderoom-profile-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 20px;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        color: #ffffff;
+    }
+
+    .profile-header {
+        margin-bottom: 30px;
+    }
+
+   
+    .gradient-text {
+        background: linear-gradient(90deg, #a4b4f5, #d0bdf4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+    }
+
+    .subtitle {
+        color: #9ca3af;
+        font-size: 1rem;
+    }
+
+   
+    .profile-card {
+        background-color: #1a1d24; 
+        border: 1px solid #2d313a;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #f3f4f6;
+        border-bottom: 1px solid #2d313a;
+        padding-bottom: 10px;
+    }
+
+   
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #d1d5db;
+            font-weight: 500;
+        }
+
+    .input-group {
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        background-color: #2d313a;
+        color: #9ca3af;
+        padding: 12px 15px;
+        border: 1px solid #374151;
+        border-right: none;
+        border-radius: 8px 0 0 8px;
+        font-weight: bold;
+    }
+
+    .form-control-custom {
+        flex: 1;
+        background-color: #111318;
+        color: #ffffff;
+        border: 1px solid #374151;
+        padding: 12px 15px;
+        border-radius: 0 8px 8px 0;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.3s ease;
+    }
+
+        .form-control-custom:focus {
+            border-color: #0d6efd; 
+        }
+
+   
+    .btn-custom {
+        display: inline-block;
+        padding: 12px 24px;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 50px; 
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+    .btn-primary-custom {
+        background-color: #0d6efd; 
+        color: white;
+    }
+
+        .btn-primary-custom:hover {
+            background-color: #0b5ed7;
+            transform: translateY(-2px);
+        }
+
+   
+    .danger-zone {
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        background-color: rgba(239, 68, 68, 0.05);
+    }
+
+    .text-danger-title {
+        color: #ef4444;
+        border-bottom-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .danger-text {
+        color: #d1d5db;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .btn-danger-custom {
+        background-color: transparent;
+        color: #ef4444;
+        border: 1px solid #ef4444;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+   
+    .alert-custom {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    .alert-success-custom {
+        background-color: rgba(16, 185, 129, 0.1);
+        border: 1px solid #10b981;
+        color: #10b981;
+    }
+
+    .text-danger-custom {
+        color: #ef4444;
+        font-size: 0.9rem;
+    }
+
+</style>
+
+<div class="coderoom-profile-container">
+    <div class="profile-header text-center">
+        <h1 class="gradient-text">Profil İdarəetməsi</h1>
+        <p class="subtitle">CodeRoom hesabınızı buradan tənzimləyə bilərsiniz.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert-custom alert-success-custom">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="profile-card">
+        <h3 class="card-title">Şəxsi Məlumatlar</h3>
+
+        <form asp-controller="Profile" asp-action="UpdateUsername" method="post" class="profile-form">
+            <div class="form-group">
+                <label for="newUsername">İstifadəçi Adı (Username)</label>
+                <div class="input-group">
+                    <span class="input-icon">@@</span>
+                    <input type="text" id="newUsername" name="newUsername" class="form-control-custom" value="@User.Identity.Name" required />
+                </div>
+            </div>
+
+            <div asp-validation-summary="All" class="text-danger-custom mb-3"></div>
+
+            <button type="submit" class="btn-custom btn-primary-custom">Məlumatları Yenilə</button>
+        </form>
+    </div>
+
+    <div class="profile-card danger-zone mt-4">
+        <h3 class="card-title text-danger-title">Təhlükəli Zona</h3>
+        <p class="danger-text">
+            Nəzərinizə çatdıraq ki, bu əməliyyat geri qaytarıla bilməz. Hesabınız silindikdə sizin bütün iştirak etdiyiniz layihə üzvlükləriniz avtomatik silinəcək.
+        </p>
+
+        <form asp-controller="Profile" asp-action="DeleteMyAccount" method="post">
+            <button type="submit" class="btn-custom btn-danger-custom"
+                    onclick="return confirm('CodeRoom hesabınızı silməkdə əminsiniz? Bu əməliyyat geri qaytarılmır!');">
+                Hesabımı Tamamilə Sil
+            </button>
+        </form>
+    </div>
+</div>

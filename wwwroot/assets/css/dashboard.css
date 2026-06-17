@@ -1,0 +1,94 @@
+﻿/* ========================================= */
+/* DASHBOARD (MƏNİM LAYİHƏLƏRİM) DİZAYNI     */
+/* ========================================= */
+.dashboard-header h2 {
+    color: #c9d1d9;
+    font-weight: 700;
+}
+
+/* Boş Vəziyyət (Empty State) - Layihə olmayanda */
+.empty-state {
+    background-color: #161b22;
+    border: 1px dashed #30363d;
+    border-radius: 12px;
+    padding: 60px 20px;
+    text-align: center;
+    transition: border-color 0.3s ease;
+}
+
+    .empty-state:hover {
+        border-color: #58a6ff;
+    }
+
+    .empty-state i {
+        color: #58a6ff;
+        opacity: 0.8;
+    }
+
+    .empty-state h4 {
+        color: #c9d1d9;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+
+    .empty-state p {
+        color: #8b949e;
+    }
+
+/* Layihə Kartları */
+.project-card {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+    .project-card:hover {
+        transform: translateY(-5px);
+        border-color: #58a6ff;
+        box-shadow: 0 10px 25px rgba(88, 166, 255, 0.1);
+    }
+
+    .project-card .card-body {
+        padding: 25px 20px;
+    }
+
+    .project-card .card-title {
+        color: #c9d1d9;
+        font-weight: 600;
+        font-size: 1.15rem;
+    }
+
+    .project-card .card-text {
+        color: #8b949e;
+    }
+
+    /* Kartın alt hissəsi (Tarix və Aç düyməsi) */
+    .project-card .card-footer {
+        background-color: transparent;
+        border-top: 1px solid #30363d;
+        padding: 15px 20px;
+    }
+
+        .project-card .card-footer small {
+            color: #8b949e !important;
+        }
+
+/* Xüsusi Rol Etiketləri (Badges) */
+.badge-owner {
+    background-color: rgba(88, 166, 255, 0.1);
+    color: #58a6ff;
+    border: 1px solid rgba(88, 166, 255, 0.4);
+}
+
+.badge-editor {
+    background-color: rgba(46, 160, 67, 0.1);
+    color: #2ea043;
+    border: 1px solid rgba(46, 160, 67, 0.4);
+}
+
+.badge-viewer {
+    background-color: rgba(139, 148, 158, 0.1);
+    color: #8b949e;
+    border: 1px solid rgba(139, 148, 158, 0.4);
+}

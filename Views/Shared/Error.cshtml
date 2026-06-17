@@ -1,0 +1,25 @@
+﻿@model CodeRoom.ViewModels.ErrorViewModel
+@{
+    ViewData["Title"] = "Xəta Baş Verdi";
+}
+
+<div class="container d-flex flex-column justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="text-center">
+        <i class="bi bi-exclamation-triangle-fill text-danger mb-3" style="font-size: 5rem;"></i>
+        <h1 class="display-4 fw-bold text-dark">Oops! Nəsə səhv getdi.</h1>
+        <p class="lead text-muted mt-3">
+            Sistemdə gözlənilməz bir xəta baş verdi. Narahat olmayın, komandamız (yəni sən 😄) bunu həll edəcək.
+        </p>
+
+        @if (Model != null && Model.ShowRequestId)
+        {
+            <div class="alert alert-secondary mt-4 d-inline-block">
+                <strong>Request ID:</strong> <code>@Model.RequestId</code>
+            </div>
+        }
+
+        <div class="mt-4">
+            <a href="/" class="btn btn-primary px-4 py-2">Ana Səhifəyə Qayıt</a>
+        </div>
+    </div>
+</div>
